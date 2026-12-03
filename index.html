@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FisioSim · Simulador Clínico IA v2</title>
+<meta name="description" content="Simulador de casos clínicos de fisioterapia con dosificación, razonamiento y casos generados por IA.">
+<meta name="theme-color" content="#15233b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAABGUlEQVR42u3bTQ7CIBCG4aHhCibsPYaH8EIuuRC38ha6qmHRH6oODOVlZRPSliffTKlRd7neXjLwmGTwAQAAAAAAAAAAAAAAAAAAAMCIw2tfIKT4+fy8P8ZKQL74pWNKAAAAAADgrAAWO36zBOTPf2swpksgpKgONmnH/9vdX34OTQSaYK0L/doHtFIwWYw/TdAKwNyFS+O3N6+0DNZSpFEGXutVtof4d1kCR9JYMtdbXuBaio6kMaS4mUa/FeGjHX2evzU3P+/ezdUY/p913Evdmy2BtcRppVFExLX6ldjSglpsotgI9dT9ScCZAKx8S2QuAbUfpZQAAAAAAICVjt/iZcrxjxFKAAAAAAAAAAAAAAAAAAAYcLwBVxlnL7HieckAAAAASUVORK5CYII=">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAABGUlEQVR42u3bTQ7CIBCG4aHhCibsPYaH8EIuuRC38ha6qmHRH6oODOVlZRPSliffTKlRd7neXjLwmGTwAQAAAAAAAAAAAAAAAAAAAMCIw2tfIKT4+fy8P8ZKQL74pWNKAAAAAADgrAAWO36zBOTPf2swpksgpKgONmnH/9vdX34OTQSaYK0L/doHtFIwWYw/TdAKwNyFS+O3N6+0DNZSpFEGXutVtof4d1kCR9JYMtdbXuBaio6kMaS4mUa/FeGjHX2evzU3P+/ezdUY/p913Evdmy2BtcRppVFExLX6ldjSglpsotgI9dT9ScCZAKx8S2QuAbUfpZQAAAAAAICVjt/iZcrxjxFKAAAAAAAAAAAAAAAAAAAYcLwBVxlnL7HieckAAAAASUVORK5CYII=">
+<style>
+:root{
+  --bg:#f3eee4;--paper:#fbf8f1;--paper2:#f0e9db;--ink:#15233b;--muted:#6a7384;--line:#ded6c6;
+  --brand:#0e7c72;--brand-ink:#ffffff;--ok:#1d8a4c;--okbg:#e2f3e8;--bad:#c9422b;--badbg:#fbe5df;--warn:#b7791f;--warnbg:#fbf0d6;
+  --hud:#15233b;--hud-ink:#f5efe2;--shadow:0 1px 0 rgba(21,35,59,.06),0 10px 28px -14px rgba(21,35,59,.28);
+  --serif:Georgia,"Iowan Old Style","Palatino Linotype",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+:root[data-theme="dark"]{
+  --bg:#0d1420;--paper:#141d2e;--paper2:#1a2438;--ink:#e8edf5;--muted:#93a0b6;--line:#25324a;
+  --brand:#2dd4bf;--brand-ink:#04211e;--ok:#4ade80;--okbg:#12301f;--bad:#ff8a70;--badbg:#3a1a14;--warn:#f2c14e;--warnbg:#3a2f12;
+  --hud:#0a101b;--hud-ink:#e8edf5;--shadow:0 10px 28px -14px rgba(0,0,0,.7);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.5;padding-bottom:env(safe-area-inset-bottom,0px)}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+.hidden{display:none!important}
+header.top{background:var(--hud);color:var(--hud-ink);padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;position:sticky;top:0;z-index:20}
+.top-in{max-width:780px;margin:auto;display:flex;align-items:center;gap:10px}
+.brand{display:flex;align-items:center;gap:9px;cursor:pointer;min-width:0}
+.brand svg{flex:none}
+.brand b{font-family:var(--serif);font-size:1.18rem;letter-spacing:.2px}
+.brand small{display:block;font-size:.66rem;opacity:.65;letter-spacing:.14em;text-transform:uppercase;margin-top:-3px}
+.sp{flex:1}
+.chip{border:1px solid rgba(255,255,255,.22);color:var(--hud-ink);border-radius:999px;padding:5px 11px;font-size:.76rem;font-weight:600}
+.chip:hover{background:rgba(255,255,255,.1)}
+.hud{max-width:780px;margin:8px auto 0;display:flex;gap:12px;align-items:center}
+.bar{flex:1;height:8px;border-radius:99px;background:rgba(255,255,255,.16);overflow:hidden}
+.bar i{display:block;height:100%;width:100%;border-radius:99px;background:linear-gradient(90deg,#f2c14e,#4ade80);transition:width .45s}
+.pill{font-size:.78rem;font-weight:700;white-space:nowrap}
+main{max-width:780px;margin:auto;padding:18px 16px 60px}
+h1,h2,h3{font-family:var(--serif);font-weight:700;letter-spacing:.1px}
+.hero{padding:6px 2px 16px}
+.hero h1{font-size:1.65rem;line-height:1.15}
+.hero p{color:var(--muted);margin-top:6px;font-size:.93rem;max-width:56ch}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.btn{background:var(--brand);color:var(--brand-ink);padding:10px 16px;border-radius:11px;font-weight:700;font-size:.9rem;display:inline-flex;gap:7px;align-items:center;justify-content:center;transition:transform .12s,filter .12s}
+.btn:hover{filter:brightness(1.06)}.btn:active{transform:scale(.98)}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.ghost:hover{background:var(--paper2)}
+.btn.block{width:100%}
+.btn[disabled]{opacity:.4;pointer-events:none}
+.btn.sm{padding:7px 11px;font-size:.8rem;border-radius:9px}
+.btn.danger{background:var(--bad);color:#fff}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:11px;overflow:hidden}
+.seg button{padding:8px 14px;font-size:.82rem;font-weight:700;color:var(--muted)}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.cases{display:grid;gap:12px}
+.case{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.case::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--brand)}
+.case[data-d="básico"]::before,.case[data-d="basico"]::before{background:var(--ok)}
+.case[data-d="avanzado"]::before{background:var(--bad)}
+.case h3{font-size:1.08rem;margin-bottom:3px}
+.case p{color:var(--muted);font-size:.86rem;margin-bottom:10px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tag{font-size:.68rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:var(--paper2);color:var(--muted);padding:3px 8px;border-radius:6px}
+.case-act{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow);margin-bottom:14px}
+.stepper{display:flex;gap:4px;margin-bottom:14px}
+.stepper i{flex:1;height:5px;border-radius:9px;background:var(--line)}
+.stepper i.done{background:var(--brand)}.stepper i.now{background:var(--ink)}
+.badge{display:inline-block;font-size:.68rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase;background:var(--ink);color:var(--bg);padding:3px 9px;border-radius:6px;margin-bottom:8px}
+.badge.alt{background:var(--brand);color:var(--brand-ink)}
+.q{font-family:var(--serif);font-size:1.15rem;line-height:1.35;margin-bottom:14px}
+.sub{font-size:.84rem;color:var(--muted);margin:-6px 0 12px}
+.patient{border-left:4px solid var(--brand)}
+.patient h3{font-size:1.1rem}
+.prow{display:grid;grid-template-columns:104px 1fr;gap:8px;font-size:.88rem;padding:6px 0;border-top:1px dashed var(--line)}
+.prow:first-of-type{border-top:0}
+.prow span:first-child{color:var(--muted);font-weight:700;font-size:.72rem;letter-spacing:.07em;text-transform:uppercase;padding-top:2px}
+.rf{background:var(--warnbg);color:var(--warn);border-radius:9px;padding:8px 11px;font-size:.84rem;font-weight:600;margin-top:8px}
+.opts{display:grid;gap:9px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;background:var(--paper);border:2px solid var(--line);border-radius:13px;padding:12px 14px;font-size:.93rem;transition:border-color .12s,background .12s}
+.opt:hover{border-color:var(--brand)}
+.opt .l{flex:none;width:26px;height:26px;border-radius:8px;background:var(--paper2);display:grid;place-items:center;font-weight:800;font-size:.78rem}
+.opt.sel{border-color:var(--brand);background:var(--paper2)}
+.opt.sel .l{background:var(--brand);color:var(--brand-ink)}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}
+.opt.ok .l{background:var(--ok);color:#fff}
+.opt.bad{border-color:var(--bad);background:var(--badbg)}
+.opt.bad .l{background:var(--bad);color:#fff}
+.opt.lock{pointer-events:none}
+.opt small{display:block;color:var(--muted);font-size:.76rem;margin-top:2px}
+.fb{border-radius:13px;padding:13px 15px;margin-top:14px;font-size:.9rem;animation:rise .25s ease}
+.fb.ok{background:var(--okbg);border:1.5px solid var(--ok)}
+.fb.bad{background:var(--badbg);border:1.5px solid var(--bad)}
+.fb.info{background:var(--paper2);border:1.5px solid var(--line)}
+.fb b{display:block;margin-bottom:3px}
+.fb ul{margin:6px 0 0 18px}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.hintbox{background:var(--warnbg);color:var(--ink);border-radius:10px;padding:9px 12px;font-size:.85rem;margin:-4px 0 12px;border:1px dashed var(--warn)}
+.dose{background:var(--paper2);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.dose-h{display:flex;justify-content:space-between;font-weight:700;font-size:.86rem;margin-bottom:6px}
+.dose-h output{color:var(--brand);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--brand);height:28px}
+.locked{opacity:.4;pointer-events:none;filter:grayscale(.8)}
+.gate{font-size:.78rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:16px 0 8px}
+.act{margin-top:16px;display:grid;gap:8px}
+textarea{width:100%;min-height:210px;resize:vertical;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:12px;padding:12px;font:.8rem/1.45 ui-monospace,Menlo,Consolas,monospace}
+.res-big{text-align:center;padding:10px 0 4px}
+.res-big .n{font-family:var(--serif);font-size:3.2rem;line-height:1}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.stat{background:var(--paper2);border-radius:12px;padding:10px;text-align:center}
+.stat b{display:block;font-size:1.25rem;font-family:var(--serif)}
+.stat span{font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;font-weight:700}
+.hist{border-top:1px dashed var(--line);padding:10px 0;font-size:.86rem}
+.hist .t{font-weight:700}
+.hist .m{color:var(--muted);font-size:.8rem}
+.hist.ok .t::before{content:"✓ ";color:var(--ok)}
+.hist.bad .t::before{content:"✗ ";color:var(--bad)}
+.note{font-size:.74rem;color:var(--muted);text-align:center;margin-top:28px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:11px;font-size:.85rem;font-weight:600;z-index:50;box-shadow:var(--shadow);max-width:90vw}
+.err{background:var(--badbg);color:var(--bad);border-radius:10px;padding:10px 12px;font-size:.84rem;margin-top:10px;white-space:pre-wrap}
+.inp{flex:1;min-width:140px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:11px;padding:8px 12px;font:inherit;font-size:.85rem}
+.cloud{margin-top:26px}
+@media(min-width:640px){.cases{grid-template-columns:1fr 1fr}.prow{grid-template-columns:130px 1fr}}
+</style>
+</head>
+<body>
+<!--PAYLOAD-->
+<header class="top">
+  <div class="top-in">
+    <div class="brand" id="brand" title="Ir a la biblioteca">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#0e7c72"/><path d="M4 18h6l3-8 4 15 4-11 2 4h7" fill="none" stroke="#f5efe2" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div><b>FisioSim</b><small>Simulador clínico · v2</small></div>
+    </div>
+    <div class="sp"></div>
+    <button class="chip hidden" id="btn-install">Instalar</button>
+    <button class="chip" id="btn-theme" aria-label="Cambiar tema">◐ Tema</button>
+  </div>
+  <div class="hud hidden" id="hud">
+    <span class="pill" id="hud-mode">Práctica</span>
+    <div class="bar"><i id="hud-bar"></i></div>
+    <span class="pill" id="hud-hp">100%</span>
+    <span class="pill" id="hud-score">★ 0</span>
+  </div>
+</header>
+
+<main>
+  <!-- BIBLIOTECA -->
+  <section id="view-lib">
+    <div class="hero">
+      <h1>Razona como clínico.<br>Dosifica como clínico.</h1>
+      <p>Casos de fisioterapia con selección de agentes, dosificación con rangos terapéuticos y justificación fisiológica obligatoria. Importa casos generados con IA.</p>
+    </div>
+    <div class="toolbar">
+      <div class="seg" id="seg-mode"><button data-m="practice">Práctica</button><button data-m="challenge">Desafío</button></div>
+      <button class="btn ghost" id="btn-import">＋ Importar caso IA</button>
+    </div>
+    <div class="cases" id="cases"></div>
+    <div class="cloud" id="cloud">
+      <div class="gate">☁ Casos en la nube</div>
+      <div class="toolbar" style="margin-top:0">
+        <input class="inp" id="cloud-q" type="search" placeholder="Buscar caso…">
+        <button class="btn ghost sm" id="cloud-refresh">⟳ Actualizar</button>
+        <button class="btn ghost sm" id="cloud-all">⇩ Todos</button>
+        <button class="btn ghost sm" id="cloud-cfg">⚙ URL</button>
+      </div>
+      <div class="cases" id="cloud-list"></div>
+      <p class="sub" id="cloud-msg" style="margin-top:10px"></p>
+    </div>
+  </section>
+
+  <!-- IMPORTAR -->
+  <section id="view-import" class="hidden">
+    <div class="card">
+      <h2 style="margin-bottom:6px">Importar casos</h2>
+      <p class="sub" style="margin:0 0 12px">Copia el prompt maestro, pégalo en tu IA, y pega aquí el JSON que te devuelva. También acepta el formato antiguo de FisioSim (<code>phases</code>).</p>
+      <div class="toolbar" style="margin-top:0">
+        <button class="btn ghost sm" id="btn-prompt">Copiar prompt maestro</button>
+        <label class="btn ghost sm" style="cursor:pointer">Cargar archivo .json<input type="file" id="file-in" accept=".json,application/json" hidden></label>
+      </div>
+      <textarea id="imp-text" placeholder='Pega aquí el JSON del caso (o una lista de casos)…' spellcheck="false"></textarea>
+      <div id="imp-err"></div>
+      <div class="act">
+        <button class="btn block" id="btn-imp-go">Validar e importar</button>
+        <button class="btn ghost block" id="btn-imp-back">Volver a la biblioteca</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- JUEGO -->
+  <section id="view-game" class="hidden">
+    <div class="card patient" id="patient"></div>
+    <div class="card" id="stage"></div>
+  </section>
+
+  <!-- RESULTADOS -->
+  <section id="view-res" class="hidden"></section>
+
+  <p class="note">Herramienta educativa · No reemplaza el criterio clínico · Hecho por Steven Aguirre Aristega</p>
+</main>
+
+<script>
+/* ============================================================
+   FisioSim · Simulador Clínico IA v2
+   Integra: CONFIG_DB de FisioSim v6.0 (dosificaciones),
+   exportación standalone (Simulador IA Universal) y modo
+   offline con payload (UniversalSim V9). Todo en un archivo.
+   ============================================================ */
+const RAW_HTML = '<!DOCTYPE html>\n' + document.documentElement.outerHTML; // plantilla para exportar
+const DB_RAW = {"cryo": {"name": "Crioterapia (Hielo/Pack)", "params": [{"label": "Tiempo (min)", "min": 1, "max": 20, "correct": 10, "tol": 5}, {"label": "Frec (veces/día)", "min": 1, "max": 6, "correct": 4, "tol": 1}], "reasoning": {"q": "¿Indicación principal (Fase Aguda)?", "options": [{"txt": "Vasoconstricción, analgesia y reducción del metabolismo hipóxico.", "correct": true}, {"txt": "Aumentar la extensibilidad del colágeno.", "correct": false}]}}, "heat": {"name": "Compresa Húmedo-Caliente", "params": [{"label": "Tiempo (min)", "min": 10, "max": 40, "correct": 25, "tol": 5}, {"label": "Capas Toalla", "min": 1, "max": 8, "correct": 6, "tol": 2}], "reasoning": {"q": "Objetivo Terapéutico Principal:", "options": [{"txt": "Analgesia y reducción de espasmo muscular en crónicos.", "correct": true}, {"txt": "Reducción de la inflamación aguda.", "correct": false}]}}, "tens": {"name": "TENS (Convencional)", "params": [{"label": "Frec (Hz)", "min": 1, "max": 150, "correct": 100, "tol": 30}, {"label": "Tiempo (min)", "min": 10, "max": 40, "correct": 20, "tol": 10}], "reasoning": {"q": "Mecanismo de acción (Gate Control):", "options": [{"txt": "Bloqueo a nivel medular estimulando fibras A-beta.", "correct": true}, {"txt": "Liberación de opioides (baja frecuencia).", "correct": false}]}}, "rusas": {"name": "Corrientes Rusas", "params": [{"label": "Frec Mod (Hz)", "min": 30, "max": 100, "correct": 50, "tol": 10}, {"label": "Tiempo (min)", "min": 5, "max": 20, "correct": 12, "tol": 3}], "reasoning": {"q": "Indicación principal:", "options": [{"txt": "Fortalecimiento en hipotonía muscular severa.", "correct": true}, {"txt": "Espasticidad severa.", "correct": false}]}}, "magneto": {"name": "Magnetoterapia", "params": [{"label": "Frec (Hz)", "min": 10, "max": 100, "correct": 50, "tol": 25}, {"label": "Tiempo (min)", "min": 20, "max": 80, "correct": 45, "tol": 15}], "reasoning": {"q": "Indicación 'Gold Standard':", "options": [{"txt": "Consolidación de fracturas y osteoporosis.", "correct": true}, {"txt": "Infecciones agudas de piel.", "correct": false}]}}, "laser_052": {"name": "Láser (Esguince #052)", "params": [{"label": "Frecuencia (Hz)", "min": 1000, "max": 8000, "correct": 5000, "tol": 200}, {"label": "Ciclo Trabajo (%)", "min": 10, "max": 100, "correct": 100, "tol": 5}, {"label": "Tiempo (min)", "min": 1, "max": 15, "correct": 8, "tol": 1}], "reasoning": {"q": "Parámetros PDF #052 (Esguince):", "options": [{"txt": "5000Hz, 100% Duty, 8 min. Alta densidad para ligamentos.", "correct": true}, {"txt": "3000Hz, 80% Duty, 6 min.", "correct": false}]}}, "monitor_fc": {"name": "Monitorización FC", "params": [{"label": "Zona FC Meta (%)", "min": 40, "max": 100, "correct": 60, "tol": 10}, {"label": "Borg (0-10)", "min": 1, "max": 10, "correct": 3, "tol": 1}], "reasoning": {"q": "Criterio de seguridad:", "options": [{"txt": "Bajo umbral isquémico.", "correct": true}, {"txt": "Fallo muscular.", "correct": false}]}}, "bandage_espiga": {"name": "Vendaje Muñón (Espiga)", "params": [{"label": "Tensión Distal (%)", "min": 0, "max": 100, "correct": 50, "tol": 20}, {"label": "Capas", "min": 1, "max": 5, "correct": 2, "tol": 1}], "reasoning": {"q": "Objetivo:", "options": [{"txt": "Modelar muñón (cónico).", "correct": true}, {"txt": "Torniquete.", "correct": false}]}}, "active_free": {"name": "Activos Libres", "params": [{"label": "Reps", "min": 8, "max": 15, "correct": 10, "tol": 2}, {"label": "Series", "min": 1, "max": 4, "correct": 3, "tol": 1}], "reasoning": {"q": "Requisito:", "options": [{"txt": "Vencer gravedad (Daniels 3).", "correct": true}, {"txt": "Sin gravedad.", "correct": false}]}}, "isometric": {"name": "Isométricos", "params": [{"label": "Duración (seg)", "min": 3, "max": 10, "correct": 6, "tol": 2}, {"label": "Reps", "min": 5, "max": 20, "correct": 10, "tol": 5}], "reasoning": {"q": "Ventaja:", "options": [{"txt": "Seguro en agudos, sin movimiento articular.", "correct": true}, {"txt": "Potencia explosiva.", "correct": false}]}}, "eccentric": {"name": "Ejer. Excéntricos", "params": [{"label": "Reps", "min": 5, "max": 15, "correct": 10, "tol": 2}, {"label": "Series", "min": 1, "max": 4, "correct": 3, "tol": 1}], "reasoning": {"q": "Efecto tendón:", "options": [{"txt": "Remodelación del colágeno.", "correct": true}, {"txt": "Analgesia temporal.", "correct": false}]}}, "proprio": {"name": "Propiocepción", "params": [{"label": "Tiempo (min)", "min": 5, "max": 15, "correct": 10, "tol": 5}, {"label": "Frec (días/sem)", "min": 1, "max": 7, "correct": 3, "tol": 1}], "reasoning": {"q": "Importancia:", "options": [{"txt": "Control neuromuscular.", "correct": true}, {"txt": "Fuerza bruta.", "correct": false}]}}, "bike": {"name": "Cicloergómetro", "params": [{"label": "Tiempo (min)", "min": 5, "max": 30, "correct": 15, "tol": 5}, {"label": "Resistencia", "min": 1, "max": 10, "correct": 3, "tol": 2}], "reasoning": {"q": "Ventaja:", "options": [{"txt": "Movilidad sin impacto.", "correct": true}, {"txt": "Alto impacto.", "correct": false}]}}, "passive": {"name": "Movilizaciones Pasivas", "params": [{"label": "Reps", "min": 5, "max": 20, "correct": 10, "tol": 5}, {"label": "Series", "min": 1, "max": 5, "correct": 3, "tol": 1}], "reasoning": {"q": "Indicación:", "options": [{"txt": "Mantener rango articular.", "correct": true}, {"txt": "Ganar fuerza.", "correct": false}]}}};
+const DEMOS  = [{"id": "demo-dosing-hombro", "meta": {"title": "Tendinopatía del manguito rotador", "specialty": "Musculoesquelético", "difficulty": "intermedio", "description": "Caso con razonamiento y dosificación: isométricos, excéntricos y TENS.", "tags": ["hombro", "tendinopatía"]}, "patient_data": {"name": "Carlos Ruiz", "age": 52, "sex": "Masculino", "occupation": "Pintor", "chief_complaint": "Dolor en hombro derecho de 4 meses de evolución", "diagnosis": "Tendinopatía del supraespinoso", "anamnesis": "Dolor progresivo, empeora con elevación activa >90°. Sin traumatismo previo.", "red_flags": [], "physical_exam": "Dolor a la abducción activa entre 70-120°. Jobe positivo. Sin déficit neurovascular.", "vital_signs": {"eva": 5, "fc": "72 lpm", "ta": "125/80 mmHg"}, "complementary_tests": "Ecografía: engrosamiento del tendón del supraespinoso."}, "steps": [{"type": "choice", "category": "Pronóstico", "item": "Objetivo inicial", "question": "¿Cuál es el objetivo prioritario en esta fase?", "hint": "Dolor moderado, tendón irritable.", "options": [{"text": "Modular el dolor y cargar el tendón de forma progresiva.", "correct": true, "explanation": "La carga progresiva es la base del manejo de tendinopatías."}, {"text": "Reposo absoluto de 6 semanas.", "correct": false, "explanation": "El reposo prolongado desacondiciona el tendón."}, {"text": "Ejercicio pliométrico intenso desde el inicio.", "correct": false, "explanation": "Sobrecarga un tendón irritable."}], "justify": {"question": "Justificación fisiopatológica", "options": [{"text": "El tendón responde a la carga mecánica graduada con remodelación del colágeno.", "correct": true, "explanation": "Mecanotransducción."}, {"text": "El tendón solo mejora con inmovilización.", "correct": false, "explanation": "No hay evidencia que lo respalde."}]}}, {"type": "multi", "category": "Agentes Físicos", "item": "Selección de agentes", "question": "Selecciona los agentes más adecuados para analgesia y soporte:", "min": 2, "options": [{"text": "TENS convencional", "correct": true, "dosage_id": "tens"}, {"text": "Crioterapia", "correct": true, "dosage_id": "cryo"}, {"text": "Compresa húmedo-caliente", "correct": false, "dosage_id": "heat", "explanation": "Cuadro de 4 meses con irritabilidad: el frío o el TENS son más seguros que el calor profundo en esta fase."}]}, {"type": "dosing", "dosage_id": "isometrico", "category": "Kinesiología", "item": "Ejercicio isométrico de rotadores", "hint": "Fase inicial: sin dolor, sin movimiento."}, {"type": "dosing", "dosage_id": "excentrico", "category": "Kinesiología", "item": "Ejercicio excéntrico progresivo", "hint": "Fase de remodelación tendinosa."}]}, {"id": 1, "title": "Esguince Tobillo Grado II", "patient": {"name": "Juan P.", "data": "25 años | Futbolista Amateur", "history": "Trauma por inversión forzada hace 24 horas. Edema ++.", "motive": "Dolor intenso, no apoya.", "eval": "Dolor ligamento peroneo-astragalino anterior. Fase Aguda."}, "phases": [{"type": "prog_short", "q": "Objetivo prioritario (Corto Plazo):", "options": [{"txt": "Controlar inflamación/dolor (RICE) y protección.", "correct": true, "small": "Fase Aguda"}, {"txt": "Fortalecimiento intensivo.", "correct": false}], "reasoning": {"q": "Justificación Fisiopatológica:", "options": [{"txt": "Fase inflamatoria: priorizar hemostasia y limitar daño hipóxico.", "correct": true}, {"txt": "El tejido ya está reparado.", "correct": false}]}}, {"type": "selection", "badge": "Agentes Físicos", "min": 3, "q": "Seleccione 3 Agentes:", "items": [{"id": "cryo", "name": "Crioterapia", "correct": true}, {"id": "laser_052", "name": "Láser (Esguince #052)", "correct": true}, {"id": "tens", "name": "TENS Convencional", "correct": true}, {"id": "heat", "name": "Calor Profundo", "correct": false}]}, {"type": "selection", "badge": "Kinesioterapia", "min": 2, "q": "Ejercicios Fase I:", "items": [{"id": "passive", "name": "Mov. Pasivas", "correct": true}, {"id": "isometric", "name": "Isométricos", "correct": true}, {"id": "active_free", "name": "Pliometría", "correct": false}]}, {"type": "home_choice", "q": "Indicación Domiciliaria:", "options": [{"txt": "Protocolo RICE (Hielo, Elevación).", "correct": true}, {"txt": "Calor y caminar normal.", "correct": false}], "reasoning": {"q": "¿Por qué RICE?", "options": [{"txt": "Para limitar el edema y la inflamación.", "correct": true}, {"txt": "Para aumentar el flujo sanguíneo.", "correct": false}]}}]}, {"id": 2, "title": "Epicondilitis Lateral", "patient": {"name": "María L.", "data": "45 años | Secretaria", "history": "Dolor progresivo codo derecho 3 meses.", "motive": "Dolor al agarrar objetos.", "eval": "Dolor epicóndilo lateral. Test Cozen (+). Crónico."}, "phases": [{"type": "prog_short", "q": "Estrategia inicial:", "options": [{"txt": "Analgesia y modulación de carga.", "correct": true}, {"txt": "Inmovilización total yeso.", "correct": false}], "reasoning": {"q": "Razonamiento:", "options": [{"txt": "Romper ciclo dolor-inflamación sin atrofia.", "correct": true}, {"txt": "Reposo absoluto es mejor.", "correct": false}]}}, {"type": "selection", "badge": "Agentes", "min": 3, "q": "Seleccione 3:", "items": [{"id": "laser_056", "name": "Láser (Codo Tenista #056)", "correct": true}, {"id": "tens", "name": "TENS", "correct": true}, {"id": "cryo", "name": "Crioterapia (Post)", "correct": true}, {"id": "heat", "name": "Calor Intenso", "correct": false}]}, {"type": "selection", "badge": "Kinesio", "min": 3, "q": "Seleccione 3:", "items": [{"id": "eccentric", "name": "Excéntricos", "correct": true}, {"id": "passive", "name": "Estiramientos", "correct": true}, {"id": "isometric", "name": "Isométricos", "correct": true}, {"id": "active_free", "name": "Lanzamientos", "correct": false}]}, {"type": "home_choice", "q": "Ergonomía:", "options": [{"txt": "Uso de brace y pausas.", "correct": true}, {"txt": "Calor local constante.", "correct": false}], "reasoning": {"q": "Función del brace:", "options": [{"txt": "Cambiar fulcro de fuerza.", "correct": true}, {"txt": "Calentar zona.", "correct": false}]}}]}];
+const ALIAS = { tens_convencional:'tens', laser_esguince:'laser_052', isometrico:'isometric', excentrico:'eccentric', propiocepcion:'proprio' };
+const SOLO = !!window.__PAYLOAD__;
+
+/* ---------- utilidades ---------- */
+const $ = (s, r=document) => r.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const isT = v => v === true || v === 1 || ['true','1','sí','si','yes'].includes(String(v).toLowerCase());
+const uid = p => p + '-' + Math.random().toString(36).slice(2, 9);
+const shuffle = a => { a = [...a]; for(let i=a.length-1;i>0;i--){ const j = Math.random()*(i+1)|0; [a[i],a[j]] = [a[j],a[i]]; } return a; };
+const slug = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'') || 'caso';
+const LET = ['A','B','C','D','E','F','G','H'];
+function toast(msg){ const t = document.createElement('div'); t.className='toast'; t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(), 2400); }
+function store(k, v){ try{ if(v === undefined) return JSON.parse(localStorage.getItem(k) || 'null'); localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return null; } }
+
+/* ---------- base de dosificaciones ---------- */
+function normOpt(o){
+  return { text:String(o.text ?? o.txt ?? '—'), correct:isT(o.correct), explanation:String(o.explanation ?? o.exp ?? ''), sub:String(o.small ?? o.sub ?? ''), dosage_id:o.dosage_id || o.id || '' };
+}
+function normDose(d){
+  const rs = d.reasoning || {};
+  let opts = (rs.options || []).map(normOpt);
+  if(opts.length < 2) opts = [{text:'Es adecuado para el estadio y objetivo actual del paciente.',correct:true,explanation:''},{text:'No es adecuado en este caso.',correct:false,explanation:''}];
+  return {
+    name: d.name || 'Agente terapéutico',
+    params: (d.params || []).map(p => ({ label:p.label, min:+p.min, max:+p.max, correct:+p.correct, tol:+(p.tol ?? 0), unit:p.unit || '' })),
+    reasoning: { question: rs.question || rs.q || 'Justifica la elección de este agente:', options: opts }
+  };
+}
+const DB = {}; Object.keys(DB_RAW).forEach(k => DB[k] = normDose(DB_RAW[k]));
+const getDose = id => DB[ALIAS[id] || id] || null;
+
+/* ---------- normalizador de casos ---------- */
+function legacyToV2(r){
+  const p = r.patient || {};
+  const steps = (r.phases || []).map(ph => {
+    const t = String(ph.type || '');
+    if(t === 'selection') return { type:'multi', category:ph.badge || 'Selección', item:ph.badge || 'Selección', question:ph.q, min:ph.min || 1,
+      options:(ph.items || []).map(it => ({ text:it.name, correct:it.correct, dosage_id:it.id })) };
+    if(t === 'config') return { type:'dosing', category:ph.badge || 'Dosificación', item:ph.itemName, question:ph.q,
+      dosage:{ name:ph.itemName, params:ph.params, reasoning:ph.reasoning } };
+    const cat = ph.badge || (t.includes('prog') ? 'Pronóstico' : t === 'home_choice' ? 'Indicación en casa' : 'Clínica');
+    return { type:'choice', category:cat, item:cat, question:ph.q, options:ph.options,
+      justify: ph.reasoning ? { question:ph.reasoning.q, options:ph.reasoning.options } : null };
+  });
+  return { id:'fisiosim-' + r.id, meta:{ title:r.title, specialty:'Fisioterapia', difficulty:'intermedio', description:p.motive || '' },
+    patient_data:{ name:p.name, age:p.data, chief_complaint:p.motive, anamnesis:p.history, physical_exam:p.eval, diagnosis:r.title }, steps };
+}
+
+function normalizeCase(raw){
+  if(!raw || typeof raw !== 'object') throw new Error('El caso no es un objeto JSON válido');
+  if(raw.phases) raw = legacyToV2(raw);
+  const meta = raw.meta || {}, pd = raw.patient_data || {};
+  const patient = {
+    name: pd.name || meta.name || 'Paciente',
+    age: pd.age != null ? pd.age : (meta.age != null ? meta.age : ''),
+    sex: pd.sex || meta.sex || '', occupation: pd.occupation || meta.occupation || '',
+    chief_complaint: pd.chief_complaint || meta.chief_complaint || '',
+    diagnosis: pd.diagnosis || meta.diagnosis || meta.title || '',
+    anamnesis: pd.anamnesis || meta.anamnesis || '',
+    red_flags: Array.isArray(pd.red_flags) ? pd.red_flags : (pd.red_flags ? [String(pd.red_flags)] : []),
+    physical_exam: pd.physical_exam || meta.physical_exam || '',
+    vital_signs: pd.vital_signs || pd.vitals || {},
+    complementary_tests: pd.complementary_tests || ''
+  };
+  const src = Array.isArray(raw.steps) ? raw.steps : [];
+  if(!src.length) throw new Error("El caso no contiene 'steps'");
+  const steps = src.map((s, i) => {
+    const n = i + 1;
+    let type = String(s.type || (s.dosage_id || s.dosage ? 'dosing' : 'choice')).toLowerCase();
+    if(type === 'config') type = 'choice';
+    if(s.dosage_id && type !== 'multi') type = 'dosing';
+    const base = { category:String(s.category || 'General'), kill_switch:isT(s.kill_switch), hint:String(s.hint || '') };
+    if(type === 'dosing'){
+      const id = s.dosage_id || s.config?.dosage_id;
+      const d = s.dosage ? normDose(s.dosage) : getDose(id);
+      if(!d) throw new Error(`Paso ${n}: dosage_id "${id}" no existe. Disponibles: ${Object.keys(DB).join(', ')}`);
+      const rq = s.reasoning || {};
+      const dd = { ...d, reasoning:{ question: rq.question || d.reasoning.question, options: rq.options ? rq.options.map(normOpt) : d.reasoning.options } };
+      return { ...base, type:'dosing', item:String(s.item || d.name), question:String(s.question || `Configura la dosificación: ${d.name}`), dosage:dd };
+    }
+    let cfg = s.config || { question:s.question, options:s.options };
+    if(!cfg || !Array.isArray(cfg.options) || !cfg.options.length) throw new Error(`Paso ${n}: faltan 'options'`);
+    const options = cfg.options.map(normOpt);
+    if(!options.some(o => o.correct)) throw new Error(`Paso ${n}: ninguna opción marcada como correcta`);
+    if(type === 'multi'){
+      const nc = options.filter(o => o.correct).length;
+      return { ...base, type:'multi', item:String(s.item || s.title || `Paso ${n}`), question:String(cfg.question || 'Selecciona las opciones correctas'), min:Math.min(+(s.min || cfg.min || nc), nc), options };
+    }
+    let justify = null;
+    if(s.justify){
+      if(!Array.isArray(s.justify.options)) throw new Error(`Paso ${n}: 'justify' sin 'options'`);
+      justify = { question:String(s.justify.question || 'Justifica tu elección'), options:s.justify.options.map(normOpt) };
+    }
+    return { ...base, type:'choice', item:String(s.item || s.title || `Paso ${n}`), question:String(cfg.question || '—'), options, justify };
+  });
+  return {
+    id: raw.id || uid('caso'),
+    meta:{ title:meta.title || 'Caso sin título', specialty:meta.specialty || 'General', difficulty:String(meta.difficulty || 'intermedio').toLowerCase(), description:meta.description || '', tags:Array.isArray(meta.tags) ? meta.tags : [] },
+    patient_data: patient, steps
+  };
+}
+
+/* ---------- estado ---------- */
+const prefs = Object.assign({ mode:'practice', theme:'light' }, store('fs2.prefs') || {});
+let custom = [];                       // casos importados
+let builtin = [];                      // demos
+let G = null;                          // partida actual
+
+function loadCases(){
+  builtin = []; custom = [];
+  if(SOLO){ builtin = [normalizeCase(window.__PAYLOAD__)]; return; }
+  DEMOS.forEach(d => { try{ const c = normalizeCase(d); c._demo = true; builtin.push(c); }catch(e){ console.warn('Demo inválido', e); } });
+  (store('fs2.cases') || []).forEach(d => { try{ custom.push(normalizeCase(d)); }catch(e){} });
+}
+const allCases = () => [...builtin, ...custom];
+const saveCustom = () => store('fs2.cases', custom);
+
+/* ---------- vistas ---------- */
+function show(v){
+  ['lib','import','game','res'].forEach(k => $('#view-' + k).classList.toggle('hidden', k !== v));
+  $('#hud').classList.toggle('hidden', v !== 'game');
+  window.scrollTo({ top:0 });
+}
+function applyTheme(){ document.documentElement.dataset.theme = prefs.theme; const m = document.querySelector('meta[name=theme-color]'); if(m) m.content = prefs.theme === 'dark' ? '#0a101b' : '#15233b'; }
+
+function renderLibrary(){
+  $('#seg-mode').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.m === prefs.mode));
+  const wrap = $('#cases'); wrap.innerHTML = '';
+  allCases().forEach(c => {
+    const kinds = { choice:0, multi:0, dosing:0 }; c.steps.forEach(s => kinds[s.type]++);
+    const el = document.createElement('div'); el.className = 'case'; el.dataset.d = c.meta.difficulty;
+    el.innerHTML = `<h3>${esc(c.meta.title)}</h3><p>${esc(c.meta.description || c.patient_data.chief_complaint || '')}</p>
+      <div class="tags"><span class="tag">${esc(c.meta.specialty)}</span><span class="tag">${esc(c.meta.difficulty)}</span><span class="tag">${c.steps.length} pasos</span>${kinds.dosing ? '<span class="tag">dosificación</span>' : ''}${c._demo ? '<span class="tag">demo</span>' : ''}${String(c.id).startsWith('cloud-') ? '<span class="tag">nube</span>' : ''}</div>
+      <div class="case-act"><button class="btn sm" data-a="play">▶ Jugar</button><button class="btn ghost sm" data-a="html" title="Descargar como app HTML">⇩ App</button><button class="btn ghost sm" data-a="json" title="Descargar JSON">{ } JSON</button>${c._demo ? '' : '<button class="btn ghost sm" data-a="del">Eliminar</button>'}</div>`;
+    el.addEventListener('click', e => {
+      const a = e.target.closest('[data-a]')?.dataset.a; if(!a) return;
+      if(a === 'play') startCase(c.id);
+      if(a === 'html') exportStandalone(c.id);
+      if(a === 'json') exportJSON(c.id);
+      if(a === 'del' && confirm('¿Eliminar este caso?')){ custom = custom.filter(x => x.id !== c.id); saveCustom(); renderLibrary(); }
+    });
+    wrap.appendChild(el);
+  });
+  renderCloud();
+}
+
+/* ---------- juego ---------- */
+function startCase(id){
+  const c = allCases().find(x => x.id === id); if(!c) return;
+  G = { c, queue:c.steps.map(s => ({ ...s })), i:0, score:0, health:100, ok:0, total:0, hist:[], mode:prefs.mode, sub:'main' };
+  renderPatient(); show('game'); renderStep();
+}
+function renderPatient(){
+  const p = G.c.patient_data, rows = [];
+  const datos = [p.age !== '' ? (isNaN(p.age) ? p.age : p.age + ' años') : '', p.sex, p.occupation].filter(Boolean).join(' · ');
+  const add = (l, v) => { if(v) rows.push(`<div class="prow"><span>${l}</span><span>${esc(v)}</span></div>`); };
+  add('Datos', datos); add('Motivo', p.chief_complaint); add('Anamnesis', p.anamnesis); add('Examen físico', p.physical_exam);
+  const vs = Object.entries(p.vital_signs || {}).map(([k,v]) => `${k.toUpperCase()}: ${v}`).join(' · '); add('Signos vitales', vs);
+  add('Pruebas', p.complementary_tests);
+  $('#patient').innerHTML = `<span class="badge alt">Paciente</span><h3>${esc(p.name)}</h3>${rows.join('')}` +
+    (p.red_flags.length ? `<div class="rf">⚠ Banderas rojas: ${p.red_flags.map(esc).join(' · ')}</div>` : '');
+}
+function updateHUD(){
+  $('#hud-mode').textContent = G.mode === 'challenge' ? 'Desafío' : 'Práctica';
+  const hp = G.mode === 'challenge' ? G.health : 100;
+  $('#hud-bar').style.width = hp + '%'; $('#hud-hp').textContent = G.mode === 'challenge' ? hp + '%' : '∞';
+  $('#hud-score').textContent = '★ ' + G.score;
+}
+function grade(ok, q, ans, expl, opt = {}){
+  G.total++;
+  if(ok){ G.ok++; G.score += opt.pts ?? 10; }
+  else if(G.mode === 'challenge') G.health = Math.max(0, G.health - (opt.dmg ?? 10));
+  G.hist.push({ ok, q, ans, expl });
+  updateHUD();
+}
+function stepperHTML(){
+  return '<div class="stepper">' + G.queue.map((s, i) => `<i class="${i < G.i ? 'done' : i === G.i ? 'now' : ''}"></i>`).join('') + '</div>';
+}
+function head(step, sub){
+  return `${stepperHTML()}<span class="badge">${esc(step.category)}${sub ? ' · ' + sub : ''}</span><h3 style="font-size:.95rem;color:var(--muted);margin-bottom:6px">${esc(step.item)}</h3>`;
+}
+function dead(){ return G.mode === 'challenge' && G.health <= 0; }
+function nextBtn(label, fn){
+  const a = $('#act'); a.innerHTML = '';
+  const b = document.createElement('button'); b.className = 'btn block'; b.textContent = label; b.onclick = fn; a.appendChild(b);
+  b.scrollIntoView({ behavior:'smooth', block:'nearest' });
+}
+function advance(){ G.i++; G.sub = 'main'; renderStep(); }
+
+function renderStep(){
+  updateHUD();
+  const step = G.queue[G.i];
+  if(!step) return finish(true);
+  if(step.type === 'choice') return renderChoice(step);
+  if(step.type === 'multi') return renderMulti(step);
+  if(step.type === 'dosing') return renderDosing(step);
+}
+
+/* --- choice (+ justificación) --- */
+function renderChoice(step){
+  const just = G.sub === 'justify';
+  const c = just ? step.justify : step;
+  const stage = $('#stage');
+  stage.innerHTML = head(step, just ? 'Justificación' : '') +
+    `<div class="q">${esc(c.question)}</div>` +
+    (!just && step.hint ? `<button class="btn ghost sm" id="hint-btn" style="margin-bottom:12px">💡 Pista${G.mode === 'challenge' ? ' (−5 salud)' : ''}</button><div class="hintbox hidden" id="hint-box">${esc(step.hint)}</div>` : '') +
+    `<div class="opts" id="opts"></div><div id="fb"></div><div class="act" id="act"></div>`;
+  const hb = $('#hint-btn');
+  if(hb) hb.onclick = () => { $('#hint-box').classList.remove('hidden'); hb.remove(); if(G.mode === 'challenge'){ G.health = Math.max(0, G.health - 5); updateHUD(); } };
+  const wrap = $('#opts');
+  shuffle(c.options).forEach((o, i) => {
+    const b = document.createElement('button'); b.className = 'opt';
+    b.innerHTML = `<span class="l">${LET[i]}</span><span>${esc(o.text)}${o.sub ? `<small>${esc(o.sub)}</small>` : ''}</span>`;
+    b._o = o;
+    b.onclick = () => {
+      wrap.querySelectorAll('.opt').forEach(x => x.classList.add('lock'));
+      const good = c.options.filter(x => x.correct);
+      b.classList.add(o.correct ? 'ok' : 'bad');
+      if(!o.correct) [...wrap.children].forEach(x => { if(x._o && x._o.correct) x.classList.add('ok'); });
+      const kill = step.kill_switch && !just && !o.correct;
+      grade(o.correct, c.question, o.text, o.explanation || good.map(g => g.explanation).filter(Boolean)[0] || '', { dmg:kill ? 100 : 10 });
+      const msg = o.explanation || (o.correct ? '' : (good[0].explanation || ''));
+      $('#fb').innerHTML = `<div class="fb ${o.correct ? 'ok' : 'bad'}"><b>${o.correct ? '¡Correcto!' : (kill ? '⛔ Error crítico de seguridad' : 'No es la mejor opción')}</b>${esc(msg)}${!o.correct ? `<br><i>Respuesta esperada:</i> ${esc(good[0].text)}` : ''}</div>`;
+      if(dead()) return nextBtn('Ver resultado', () => finish(false));
+      if(!just && step.justify) nextBtn('Justificar →', () => { G.sub = 'justify'; renderStep(); });
+      else nextBtn('Siguiente →', advance);
+    };
+    wrap.appendChild(b);
+  });
+}
+
+/* --- multi (selección de agentes → genera pasos de dosificación) --- */
+function renderMulti(step){
+  const stage = $('#stage'); const sel = new Set();
+  stage.innerHTML = head(step, 'Selección') + `<div class="q">${esc(step.question)}</div><p class="sub">Selecciona al menos ${step.min} opción(es). Las incorrectas restan.</p>` +
+    `<div class="opts" id="opts"></div><div id="fb"></div><div class="act" id="act"><button class="btn block" id="go" disabled>Confirmar selección</button></div>`;
+  const wrap = $('#opts'), go = $('#go');
+  const opts = shuffle(step.options);
+  opts.forEach((o, i) => {
+    const b = document.createElement('button'); b.className = 'opt';
+    b.innerHTML = `<span class="l">${LET[i]}</span><span>${esc(o.text)}</span>`;
+    b.onclick = () => { sel.has(i) ? sel.delete(i) : sel.add(i); b.classList.toggle('sel'); go.disabled = sel.size < step.min; };
+    wrap.appendChild(b);
+  });
+  go.onclick = () => {
+    const chosen = [...sel].map(i => opts[i]);
+    const wrong = chosen.filter(o => !o.correct), right = chosen.filter(o => o.correct);
+    const missed = opts.filter(o => o.correct && !chosen.includes(o));
+    [...wrap.children].forEach((b, i) => { b.classList.add('lock'); const o = opts[i];
+      if(sel.has(i)) b.classList.add(o.correct ? 'ok' : 'bad'); else if(o.correct) b.classList.add('ok'); });
+    const ok = wrong.length === 0 && right.length >= step.min;
+    grade(ok, step.question, chosen.map(o => o.text).join(' · '), wrong.map(o => `${o.text}: ${o.explanation || 'no indicado'}`).join(' | '), { dmg:wrong.length * 5 || 10 });
+    const li = [];
+    right.forEach(o => li.push(`✓ ${esc(o.text)}`));
+    wrong.forEach(o => li.push(`✗ ${esc(o.text)}${o.explanation ? ' — ' + esc(o.explanation) : ''}`));
+    missed.forEach(o => li.push(`• Faltó: ${esc(o.text)}`));
+    $('#fb').innerHTML = `<div class="fb ${ok ? 'ok' : 'bad'}"><b>${ok ? 'Selección adecuada' : 'Selección con errores'}</b><ul>${li.map(x => `<li>${x}</li>`).join('')}</ul></div>`;
+    const extra = right.map(o => ({ o, d:getDose(o.dosage_id) })).filter(x => x.d).map(x => ({
+      type:'dosing', category:step.category, item:x.o.text, kill_switch:false, hint:'', question:`Dosificación: ${x.o.text}`, dosage:x.d }));
+    G.queue.splice(G.i + 1, 0, ...extra);
+    if(dead()) return nextBtn('Ver resultado', () => finish(false));
+    nextBtn(extra.length ? 'Pasar a dosificación →' : 'Siguiente →', advance);
+  };
+}
+
+/* --- dosing: razonamiento primero, luego sliders --- */
+function renderDosing(step){
+  const d = step.dosage; let tried = false, unlocked = false;
+  const stage = $('#stage');
+  stage.innerHTML = head(step, 'Dosificación') + `<div class="q">${esc(step.question)}</div>
+    ${step.hint ? `<button class="btn ghost sm" id="hint-btn" style="margin-bottom:12px">💡 Pista${G.mode === 'challenge' ? ' (−5 salud)' : ''}</button><div class="hintbox hidden" id="hint-box">${esc(step.hint)}</div>` : ''}
+    <div class="gate">1 · Justifica la indicación</div><p class="sub" style="margin-top:0">${esc(d.reasoning.question)}</p>
+    <div class="opts" id="ropts"></div><div id="rfb"></div>
+    <div class="gate">2 · Configura los parámetros</div>
+    <div id="sliders" class="locked"></div><div id="fb"></div><div class="act" id="act"></div>`;
+  const hb = $('#hint-btn');
+  if(hb) hb.onclick = () => { $('#hint-box').classList.remove('hidden'); hb.remove(); if(G.mode === 'challenge'){ G.health = Math.max(0, G.health - 5); updateHUD(); } };
+  const ro = $('#ropts');
+  shuffle(d.reasoning.options).forEach((o, i) => {
+    const b = document.createElement('button'); b.className = 'opt';
+    b.innerHTML = `<span class="l">${LET[i]}</span><span>${esc(o.text)}</span>`;
+    b.onclick = () => {
+      if(unlocked) return;
+      if(!tried){ tried = true; grade(o.correct, step.item + ' · ' + d.reasoning.question, o.text, o.explanation || '', { pts:5, dmg:5 }); }
+      else if(!o.correct && G.mode === 'challenge'){ G.health = Math.max(0, G.health - 5); updateHUD(); }
+      if(o.correct){
+        unlocked = true; ro.querySelectorAll('.opt').forEach(x => x.classList.add('lock')); b.classList.add('ok');
+        $('#rfb').innerHTML = `<div class="fb ok"><b>Razonamiento correcto</b>${esc(o.explanation || 'Indicación adecuada.')}</div>`;
+        $('#sliders').classList.remove('locked');
+        nextBtn('Validar dosificación', validate);
+      } else {
+        b.classList.add('bad','lock');
+        $('#rfb').innerHTML = `<div class="fb bad"><b>Razonamiento incorrecto</b>${esc(o.explanation || 'Revisa la fisiología del agente e inténtalo de nuevo.')}</div>`;
+        if(dead()){ ro.querySelectorAll('.opt').forEach(x => x.classList.add('lock')); nextBtn('Ver resultado', () => finish(false)); }
+      }
+    };
+    ro.appendChild(b);
+  });
+  const sl = $('#sliders');
+  d.params.forEach((p, i) => {
+    const range = p.max - p.min, stp = range > 1500 ? 100 : range > 400 ? 10 : 1;
+    const w = document.createElement('div'); w.className = 'dose';
+    w.innerHTML = `<div class="dose-h"><span>${esc(p.label)}</span><output id="o${i}">${p.min} ${esc(p.unit)}</output></div>
+      <input type="range" id="s${i}" min="${p.min}" max="${p.max}" step="${stp}" value="${p.min}">`;
+    w.querySelector('input').oninput = e => { $('#o' + i).textContent = e.target.value + ' ' + p.unit; };
+    sl.appendChild(w);
+  });
+  function validate(){
+    const rep = d.params.map((p, i) => { const v = parseFloat($('#s' + i).value); return { p, v, ok:Math.abs(v - p.correct) <= p.tol }; });
+    const ok = rep.every(r => r.ok);
+    sl.classList.add('locked');
+    grade(ok, 'Dosificación: ' + step.item, rep.map(r => `${r.p.label}: ${r.v}`).join(' · '),
+      ok ? 'Dentro del rango terapéutico.' : 'Ideal: ' + rep.filter(r => !r.ok).map(r => `${r.p.label} ≈ ${r.p.correct}${r.p.tol ? ' (±' + r.p.tol + ')' : ''}`).join(', '));
+    $('#fb').innerHTML = `<div class="fb ${ok ? 'ok' : 'bad'}"><b>${ok ? '¡Dosis dentro del rango terapéutico!' : 'Se requieren ajustes'}</b><ul>` +
+      rep.map(r => `<li>${r.ok ? '✓' : '✗'} ${esc(r.p.label)}: ${r.v} ${esc(r.p.unit)}${r.ok ? '' : ` — ideal ≈ ${r.p.correct}${r.p.tol ? ' (±' + r.p.tol + ')' : ''}`}</li>`).join('') + '</ul></div>';
+    if(dead()) return nextBtn('Ver resultado', () => finish(false));
+    nextBtn('Siguiente →', advance);
+  }
+}
+
+/* ---------- resultados ---------- */
+function finish(alive){
+  const pct = G.total ? Math.round(G.ok / G.total * 100) : 0;
+  const p = G.c.patient_data;
+  const verdict = !alive ? 'Paciente en riesgo' : pct >= 90 ? 'Razonamiento clínico excelente' : pct >= 70 ? 'Buen desempeño' : pct >= 50 ? 'En camino: repasa los errores' : 'Necesitas reforzar el tema';
+  const v = $('#view-res');
+  v.innerHTML = `<div class="card"><div class="res-big"><div class="n">${pct}%</div><h2>${esc(verdict)}</h2>
+    <p class="sub" style="margin-top:6px">${esc(G.c.meta.title)}${!alive ? ' · salud agotada o error crítico' : ''}</p></div>
+    <div class="grid3"><div class="stat"><b>${G.score}</b><span>Puntos</span></div><div class="stat"><b>${G.ok}/${G.total}</b><span>Aciertos</span></div><div class="stat"><b>${G.mode === 'challenge' ? G.health + '%' : '—'}</b><span>Salud</span></div></div>
+    ${p.diagnosis ? `<div class="fb info"><b>Diagnóstico del caso</b>${esc(p.diagnosis)}</div>` : ''}
+    <div class="gate">Revisión</div>${G.hist.map(h => `<div class="hist ${h.ok ? 'ok' : 'bad'}"><div class="t">${esc(h.q)}</div><div class="m">Tu respuesta: ${esc(h.ans)}</div>${h.expl ? `<div class="m">${esc(h.expl)}</div>` : ''}</div>`).join('')}
+    <div class="act"><button class="btn block" id="r-again">Reintentar caso</button>${SOLO ? '' : '<button class="btn ghost block" id="r-lib">Volver a la biblioteca</button>'}</div></div>`;
+  show('res');
+  $('#r-again').onclick = () => startCase(G.c.id);
+  const rl = $('#r-lib'); if(rl) rl.onclick = goLib;
+}
+function goLib(){ G = null; if(SOLO) return; renderLibrary(); show('lib'); }
+
+/* ---------- importación ---------- */
+function masterPrompt(){
+  const ids = Object.keys(DB).map(k => `"${k}" (${DB[k].name})`).join(', ');
+  return `Actúa como docente experto en fisioterapia. Genera un caso clínico para un simulador. Responde SOLO con JSON válido (sin texto extra ni \`\`\`).
+
+TEMA DEL CASO: [escribe aquí el tema]
+
+ESTRUCTURA:
+{
+  "meta": { "title": "", "specialty": "", "difficulty": "básico|intermedio|avanzado", "description": "", "tags": [] },
+  "patient_data": { "name": "", "age": 0, "sex": "", "occupation": "", "chief_complaint": "", "diagnosis": "", "anamnesis": "", "red_flags": [], "physical_exam": "", "vital_signs": { "eva": 0, "fc": "", "ta": "" }, "complementary_tests": "" },
+  "steps": [ ... ]
+}
+
+TIPOS DE PASO (mezcla 6 a 9 pasos con orden clínico lógico):
+1) CHOICE: { "type":"choice", "category":"", "item":"", "question":"", "hint":"", "kill_switch":false,
+   "options":[{ "text":"", "correct":true, "explanation":"" }, ...3 a 4 opciones, solo 1 correcta],
+   "justify":{ "question":"", "options":[{ "text":"", "correct":true, "explanation":"" }, ...] } }
+2) MULTI (elegir varios agentes): { "type":"multi", "category":"Agentes Físicos", "item":"", "question":"", "min":2,
+   "options":[{ "text":"", "correct":true, "dosage_id":"cryo", "explanation":"por qué es incorrecta si correct=false" }, ...] }
+   Cada opción correcta con "dosage_id" genera automáticamente un paso de dosificación.
+3) DOSING (calibrar dosis): { "type":"dosing", "dosage_id":"", "category":"", "item":"", "hint":"" }
+   dosage_id disponibles: ${ids}.
+
+REGLAS: kill_switch=true solo en errores que pondrían en riesgo al paciente. Las explicaciones deben ser breves y fisiológicas. Incluye al menos un paso CHOICE con justify y, si aplica, un MULTI o DOSING. Todo en español.`;
+}
+function importJSON(text){
+  let t = text.trim().replace(/^```(?:json)?/i, '').replace(/```$/, '').trim();
+  const data = JSON.parse(t);
+  const list = Array.isArray(data) ? data : (Array.isArray(data.cases) ? data.cases : [data]);
+  const added = [], errs = [];
+  list.forEach((r, i) => { try{ const c = normalizeCase(r); c.id = uid('caso'); added.push(c); }catch(e){ errs.push(`Caso ${i + 1}: ${e.message}`); } });
+  return { added, errs };
+}
+
+/* ---------- exportación ---------- */
+function download(name, content, type){
+  const url = URL.createObjectURL(new Blob([content], { type })); const a = document.createElement('a');
+  a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+function exportJSON(id){ const c = allCases().find(x => x.id === id); if(!c) return; const { _demo, ...clean } = c; download(slug(c.meta.title) + '.json', JSON.stringify(clean, null, 2), 'application/json'); }
+function exportStandalone(id){
+  const c = allCases().find(x => x.id === id); if(!c) return;
+  const { _demo, ...clean } = c;
+  const payload = JSON.stringify(clean).replace(/</g, '\\u003c');
+  let html = RAW_HTML.replace('<!--PAYLOAD-->', () => '<script>window.__PAYLOAD__=' + payload + ';<\/script>');
+  html = html.replace(/<link rel="manifest"[^>]*>\s*/, '').replace(/<title>[^<]*<\/title>/, () => '<title>' + esc(c.meta.title) + '</title>');
+  download(slug(c.meta.title) + '_app.html', html, 'text/html');
+  toast('App descargada: funciona offline como archivo único');
+}
+
+/* ---------- casos en la nube (GitHub Pages) ---------- */
+const DEFAULT_REMOTE = 'https://TUUSUARIO.github.io/fisiosim/casos/';   // <-- cambia TUUSUARIO (o usa el botón ⚙ URL en la app)
+let catalog = store('fs2.catalog') || [];
+const cloudId = e => 'cloud-' + e.id;
+const cloudMsg = t => { const m = $('#cloud-msg'); if(m) m.textContent = t; };
+const plain = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+function remoteBase(){
+  let b = store('fs2.remoteBase') || DEFAULT_REMOTE;
+  if(b.includes('TUUSUARIO') && /github\.io$/.test(location.hostname)) b = new URL('casos/', location.href).href; // auto: misma web de GitHub Pages
+  return b.endsWith('/') ? b : b + '/';
+}
+async function getJSON(url, ms = 20000){
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), ms);
+  try{ const r = await fetch(url, { signal:ctl.signal, cache:'no-cache' }); if(!r.ok) throw new Error('HTTP ' + r.status); return await r.json(); }
+  finally{ clearTimeout(t); }
+}
+async function refreshCatalog(){
+  if(remoteBase().includes('TUUSUARIO')){ cloudMsg('Toca ⚙ URL y escribe la dirección de tu carpeta de casos en GitHub Pages.'); return; }
+  cloudMsg('Actualizando catálogo…');
+  try{
+    const data = await getJSON(remoteBase() + 'index.json');
+    catalog = Array.isArray(data) ? data : (data.cases || []);
+    store('fs2.catalog', catalog);
+    cloudMsg(catalog.length + ' caso(s) en la nube.');
+  }catch(e){
+    cloudMsg(catalog.length ? 'Sin conexión: se muestra la última lista guardada.' : 'No se pudo cargar el catálogo (' + e.message + '). Revisa la URL con ⚙.');
+  }
+  renderCloud();
+}
+async function downloadCase(entry){
+  const c = normalizeCase(await getJSON(new URL(entry.file, remoteBase()).href));
+  c.id = cloudId(entry);
+  custom = custom.filter(x => x.id !== c.id); custom.push(c);
+  if(!saveCustom()) toast('Almacenamiento lleno: este caso no quedará guardado sin conexión');
+  return c;
+}
+function renderCloud(){
+  const list = $('#cloud-list'); if(!list) return;
+  const q = plain($('#cloud-q').value);
+  list.innerHTML = '';
+  catalog.filter(e => !custom.some(x => x.id === cloudId(e)))
+    .filter(e => !q || plain([e.title, e.specialty, e.description, ...(e.tags || [])].join(' ')).includes(q))
+    .forEach(e => {
+      const el = document.createElement('div'); el.className = 'case'; el.dataset.d = plain(e.difficulty);
+      el.innerHTML = `<h3>${esc(e.title || e.id)}</h3><p>${esc(e.description || '')}</p><div class="tags"><span class="tag">${esc(e.specialty || 'General')}</span>${e.difficulty ? `<span class="tag">${esc(e.difficulty)}</span>` : ''}</div><div class="case-act"><button class="btn sm" data-a="dl">⇩ Descargar y jugar</button></div>`;
+      el.onclick = async ev => {
+        const b = ev.target.closest('[data-a]'); if(!b) return;
+        b.disabled = true; b.textContent = 'Descargando…';
+        try{ const c = await downloadCase(e); renderLibrary(); startCase(c.id); }
+        catch(err){ toast('No se pudo descargar: ' + err.message); b.disabled = false; b.textContent = '⇩ Reintentar'; }
+      };
+      list.appendChild(el);
+    });
+}
+$('#cloud-q').oninput = renderCloud;
+$('#cloud-refresh').onclick = refreshCatalog;
+$('#cloud-cfg').onclick = () => { const v = prompt('URL de la carpeta de casos (donde está index.json):', remoteBase()); if(v && v.trim()){ store('fs2.remoteBase', v.trim()); refreshCatalog(); } };
+$('#cloud-all').onclick = async () => {
+  const todo = catalog.filter(e => !custom.some(x => x.id === cloudId(e))); let n = 0;
+  for(const e of todo){ try{ await downloadCase(e); n++; cloudMsg('Descargando ' + n + '/' + todo.length + '…'); }catch(err){ console.warn(e.id, err); } }
+  renderLibrary(); toast(n + ' caso(s) descargado(s)');
+};
+
+/* ---------- eventos ---------- */
+$('#brand').onclick = () => { if(G && !confirm('¿Salir del caso actual?')) return; goLib(); };
+$('#btn-theme').onclick = () => { prefs.theme = prefs.theme === 'dark' ? 'light' : 'dark'; store('fs2.prefs', prefs); applyTheme(); };
+$('#seg-mode').onclick = e => { const m = e.target.dataset.m; if(!m) return; prefs.mode = m; store('fs2.prefs', prefs); renderLibrary(); };
+$('#btn-import').onclick = () => { $('#imp-err').innerHTML = ''; show('import'); };
+$('#btn-imp-back').onclick = () => { renderLibrary(); show('lib'); };
+$('#btn-prompt').onclick = async () => { try{ await navigator.clipboard.writeText(masterPrompt()); toast('Prompt maestro copiado'); }catch(e){ $('#imp-text').value = masterPrompt(); toast('Copia el texto del recuadro'); } };
+$('#file-in').onchange = e => { const f = e.target.files[0]; if(!f) return; const r = new FileReader(); r.onload = () => { $('#imp-text').value = r.result; }; r.readAsText(f); };
+$('#btn-imp-go').onclick = () => {
+  const box = $('#imp-err'); box.innerHTML = '';
+  const txt = $('#imp-text').value; if(!txt.trim()){ box.innerHTML = '<div class="err">Pega primero el JSON del caso.</div>'; return; }
+  try{
+    const { added, errs } = importJSON(txt);
+    if(added.length){ custom.push(...added); saveCustom(); }
+    if(errs.length){ box.innerHTML = `<div class="err">${esc(errs.join('\n'))}</div>`; }
+    if(added.length && !errs.length){ $('#imp-text').value = ''; renderLibrary(); show('lib'); toast(`${added.length} caso(s) importado(s)`); }
+    else if(added.length){ toast(`${added.length} caso(s) importado(s) con avisos`); }
+  }catch(e){ box.innerHTML = `<div class="err">JSON inválido: ${esc(e.message)}</div>`; }
+};
+
+/* PWA */
+let deferred = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; $('#btn-install').classList.remove('hidden'); });
+$('#btn-install').onclick = async () => { if(!deferred) return; deferred.prompt(); await deferred.userChoice; deferred = null; $('#btn-install').classList.add('hidden'); };
+if(!SOLO && 'serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+/* arranque */
+applyTheme(); loadCases();
+if(SOLO){ $('#btn-import').remove(); $('#seg-mode').remove(); $('#cloud').remove(); show('lib'); renderLibrary(); }
+else { renderLibrary(); show('lib'); refreshCatalog(); }
+if(SOLO) startCase(builtin[0].id);
+</script>
+</body>
+</html>
